@@ -54,20 +54,39 @@ const format=n=>n==null?'—':G.round(n).toFixed(2)
 const clone=value=>JSON.parse(JSON.stringify(value))
 const today=new Date()
 const year=today.getFullYear()-(today.getMonth()<7?1:0)
-const sampleRows=[['Lập trình web',3,null],['Cơ sở dữ liệu',3,3.5,8.3],['Tiếng Anh',2,4,9],['Xác suất thống kê',2,3,7.5]]
-// A fifth field marks sample names until the user edits or saves them.
-const example=()=>({year,semester:0,past:'3.40',credits:'40',sample:true,
- rows:sampleRows.map(([name,c,s,ten])=>[name,c,s,ten??null,true])})
-const empty=(year,semester)=>({year,semester,past:'',credits:'',rows:[['',3,null]]})
-let data=read('draft',example()),records=read('history',[]),chosen=null,drag=null,stats
+const blankCourse=()=>['','',null]
+const empty=(year,semester)=>({year,semester,past:'',credits:'',rows:[blankCourse()]})
+let data=read('draft',empty(year,0)),records=read('history',[]),chosen=null,drag=null,stats
 let rules=read('rules',G.defaults)
 if(!G.validRules(rules)) rules=G.defaults
 data.year??=year
-// Recognize the original unedited example in drafts from before language switching.
-if(data.sample&&JSON.stringify(data.rows)===JSON.stringify(sampleRows)){
- data.rows=example().rows
+// Remove untouched demo entries from older drafts only. Never rewrite saved history.
+function cleanLegacyDraft(draft){
+ const oldBaseline=draft.past==='3.40'&&draft.credits==='40'
+ if(!draft.sample&&!(oldBaseline&&draft.rows.length===4))return
+ const oldCourses=new Map([
+  ['Lập trình web',[3,null,null]],['Cơ sở dữ liệu',[3,3.5,8.3]],
+  ['Tiếng Anh',[2,4,9]],['Xác suất thống kê',[2,3,7.5]]
+ ])
+ // The earliest version had neither a marker nor 10-point scores.
+ if(!draft.sample){
+  const original=Array.from(oldCourses,([name,[credit,grade]])=>[name,credit,grade])
+  if(JSON.stringify(draft.rows)!==JSON.stringify(original))return
+  Object.assign(draft,empty(draft.year,draft.semester))
+  return
+ }
+ const marked=draft.rows.some(row=>row[4]===true)
+ draft.rows=draft.rows.filter(([name,c,s,ten,flag])=>{
+  const old=oldCourses.get(name)
+  if(!old||(marked&&!flag)||c!==old[0])return true
+  if((ten??null)!==old[2])return true
+  return s!==old[1]&&(ten==null||s!==G.gradeOf(ten,rules))
+ }).map(row=>row.slice(0,4))
+ if(!draft.rows.length)draft.rows.push(blankCourse())
+ if(oldBaseline)draft.past=draft.credits=''
+ delete draft.sample
 }
-const courseName=row=>data.sample&&row[4]?tr(row[0]):row[0]
+cleanLegacyDraft(data)
 const removeButton=()=>'<button class="del" aria-label="'+tr('Xóa dòng')+'">'+icon('trash',18)+'</button>'
 const creditsLabel=n=>language==='en'&&n===1?'1 credit':tr('{0} tín chỉ',n)
 const rankLabel=n=>tr(G.rankOf(n,rules))
@@ -100,8 +119,8 @@ function showRows(){
     <input class="tenInput" type="number" min="0" max="10" step="any" inputmode="decimal" placeholder="—" aria-label="${tr('Điểm hệ 10 môn {0}',i+1)}">
     <button class="score"></button><span class="letter"></span>${removeButton()}`
   const [n,c,t,b,,d]=row.children
-  n.value=courseName(data.rows[i]);c.value=credit;t.value=ten??''
-  n.oninput=()=>{data.rows[i][0]=n.value;if(data.rows[i][4])data.rows[i].pop();calc()}
+  n.value=name;c.value=credit;t.value=ten??''
+  n.oninput=()=>{data.rows[i][0]=n.value;calc()}
   c.oninput=()=>{data.rows[i][1]=c.value;calc()}
   t.oninput=()=>{
    const course=data.rows[i]
@@ -137,7 +156,7 @@ function applyScore(i,s){
  data.rows[i][2]=s;updateScore(i);selectFlower(null);calc()
  const b=$$('.score')[i]
  if(!still)b.animate([{transform:'scale(.9)',background:'#ffe07a'},{transform:'scale(1.1)',background:'#ffe07a'},{transform:'scale(1)'}],{duration:420})
- notify((s===null?tr('Đã xóa điểm'):tr('{0} điểm',s))+' · '+(courseName(data.rows[i]).trim()||tr('Môn {0}',i+1)))
+ notify((s===null?tr('Đã xóa điểm'):tr('{0} điểm',s))+' · '+(data.rows[i][0].trim()||tr('Môn {0}',i+1)))
 }
 function syncPrior(){
  const auto=priorTerms(data).length>0
@@ -147,7 +166,7 @@ function syncPrior(){
   if(!auto) el.value=data[key]
  }
 }
-const plan=read('plan',{rank:'1',custom:'',credits:''})
+const plan=read('plan',{rank:'custom',custom:'',credits:''})
 const rankSelect=$('#goalRank'), targetGpa=$('#goal')
 const program=$('#programCredits'), remaining=$('#remaining')
 program.value=plan.credits
@@ -262,10 +281,10 @@ function calc(){
  $('#priorNote').textContent=auto?tr('Tự tính từ {0} kỳ trước. Để sửa số liệu ban đầu, mở {1} trong Lịch sử.',prior.length,termLabel(prior[0])):
   tr('Nhập số liệu trước kỳ đầu tiên hoặc để trống cả hai. Không thể nhận diện học lại trong số liệu nhập gộp.')
  $('#repeatNote').textContent=error?'':result.repeats.map(r=>tr(r.keep?'{0}: giữ điểm cũ {1} khi tính tích lũy.':'{0}: dùng điểm mới {1} khi tính tích lũy.',r.name,letter(r.score))).join(' ')
- $('#termNote').textContent=data.sample?tr('Bảng này có dữ liệu mẫu. Chọn “Đặt lại” để bắt đầu với bảng trống.'):
-   savedTerm(data)?tr('Kỳ này đã được lưu. Mở lại từ Lịch sử để xem bản đã lưu.'):''
+ $('#termNote').textContent=savedTerm(data)?tr('Kỳ này đã được lưu. Mở lại từ Lịch sử để xem bản đã lưu.'):''
+ const missing=data.rows.filter(([name,c,s])=>s===null&&(name.trim()||c)).length
  $('#status').textContent=error||(!valid?tr('Kiểm tra GPA từ 0 đến 4 và số tín chỉ trước kỳ này.'):
-  result.missing?tr('Còn {0} môn chưa có điểm. Chỉ tính các môn đã điền.',result.missing):
+  missing?tr('Còn {0} môn chưa có điểm. Chỉ tính các môn đã điền.',missing):
   !result.credits?tr('Thêm môn học để bắt đầu.'):
   names.length<data.rows.length?tr('Môn chưa đặt tên sẽ được tính riêng ở mỗi kỳ.'):'')
  $('#save').disabled=!stats||now===null
@@ -277,7 +296,7 @@ for(const key of ['year','semester']) $('#'+key).onchange=()=>{
  data.year=+$('#year').value;data.semester=$('#semester').selectedIndex
  syncPrior();calc()
 }
-$('#add').onclick=()=>{data.rows.push(['',3,null]);showRows();$('#courses .line:last-child input').focus()}
+$('#add').onclick=()=>{data.rows.push(blankCourse());showRows();$('#courses .line:last-child input').focus()}
 function openTerm(term){
  data=clone(term)
  data.year??=year
@@ -300,10 +319,6 @@ $('#save').onclick=()=>{
  const old=savedTerm(data)
  const save=()=>{
   const snapshot=clone(data)
-  if(snapshot.sample) for(const row of snapshot.rows){
-   if(row[4]){row[0]=courseName(row);row.pop()}
-  }
-  delete snapshot.sample
   if(priorTerms(data).length) snapshot.past=snapshot.credits=''
   const record={data:snapshot,savedAt:Date.now()}
   if(saveHistory([record,...records.filter(r=>r!==old)])){
@@ -311,7 +326,6 @@ $('#save').onclick=()=>{
   }
  }
  if(old) dialog(tr('Cập nhật {0}?',termLabel(data)),tr('Bảng mới sẽ thay thế bản đã lưu của kỳ này và tính lại các kỳ sau.'),save,tr('Cập nhật'))
- else if(data.sample) dialog(tr('Lưu bảng điểm này?'),tr('Bảng được tạo từ dữ liệu mẫu. Hãy kiểm tra các môn, GPA và tín chỉ trước kỳ này trước khi lưu.'),save,tr('Lưu kết quả'))
  else save()
 }
 function selectFlower(v){
@@ -392,19 +406,17 @@ function historyList(){
 
 function translatePart(row){
  const [name,score,weight,del]=row.children
- name.placeholder=tr('Hạng mục')
- name.setAttribute('aria-label',tr('Hạng mục'))
+ name.placeholder=tr(name.dataset.defaultName||'Hạng mục')
+ name.setAttribute('aria-label',name.placeholder)
  score.setAttribute('aria-label',tr('Điểm trên 10'))
  weight.setAttribute('aria-label',tr('Trọng số phần trăm'))
  del.setAttribute('aria-label',tr('Xóa dòng'))
- if(name.dataset.defaultName)name.value=tr(name.dataset.defaultName)
 }
-function part(name='',score='',weight=''){
+function part(name=''){
  const row=document.createElement('div');row.className='part'
  row.innerHTML='<input><input type="number" step="any" min="0" max="10" placeholder="—" required><input type="number" step="any" min="0" max="100" required>'+removeButton()
  if(name)row.children[0].dataset.defaultName=name
  translatePart(row)
- row.children[1].value=score;row.children[2].value=weight
  row.children[3].onclick=()=>{
   const current=$('#unknown').selectedIndex
   const index=$$('#parts .part').indexOf(row)
@@ -417,16 +429,19 @@ function part(name='',score='',weight=''){
 function updateOptions(index){
  const select=$('#unknown')
  select.replaceChildren()
- $$('#parts .part').forEach((r,i)=>select.add(new Option(r.children[0].value.trim()||tr('Hạng mục {0}',i+1),i)))
+ $$('#parts .part').forEach((r,i)=>{
+  const name=r.children[0]
+  select.add(new Option(name.value.trim()||(name.dataset.defaultName?name.placeholder:tr('Hạng mục {0}',i+1)),i))
+ })
  select.selectedIndex=index>=0&&index<select.length?index:select.length-1
 }
-part('Chuyên cần','',10);part('Giữa kỳ','',30);part('Cuối kỳ','',60)
+part('Chuyên cần');part('Giữa kỳ');part('Cuối kỳ')
 updateOptions(2)
-$('#target').value=rules.scale.at(-2)
 $('#addPart').onclick=()=>{part();updateOptions($('#unknown').selectedIndex);calcSubject()}
 function calcSubject(){
  const parts=$$('#parts .part').map(r=>({score:r.children[1].value,weight:r.children[2].value}))
- const i=$('#unknown').selectedIndex,target=$('#target').value
+ const i=$('#unknown').selectedIndex,target=$('#target').value||String(rules.scale.at(-2))
+ $('#target').placeholder=tr('Qua môn')
  const {total,weightsOK,score,needed}=G.subject(parts,i,target)
  const converted=score===null?null:G.gradeOf(score,rules)
  $('#sum').textContent=tr('Tổng {0}%',+total.toFixed(3))
@@ -448,7 +463,6 @@ function calcSubject(){
 }
 $('#mon').oninput=e=>{
  if(e.target.matches('#parts .part input:first-child')){
-  delete e.target.dataset.defaultName
   updateOptions($('#unknown').selectedIndex)
  }
  calcSubject()
@@ -459,18 +473,14 @@ $('#transfer').onclick=()=>{
  const {converted,score}=calcSubject()
  if($('#transfer').disabled)return
  const row=[name,+$('#weight').value,converted,score]
- const i=data.rows.findIndex(r=>G.courseKey(courseName(r))===G.courseKey(name))
- const sample=example()
- sample.rows.forEach(convert)
- const untouched=data.sample&&JSON.stringify(data)===JSON.stringify(sample)
+ const i=data.rows.findIndex(r=>G.courseKey(r[0])===G.courseKey(name))
  function save(){
-  if(untouched)data={...empty(data.year,data.semester),rows:[row]}
-  else if(i>=0)data.rows[i]=row
+  if(i>=0)data.rows[i]=row
   else if(data.rows.length===1&&!data.rows[0][0]&&data.rows[0][2]===null)data.rows[0]=row
   else data.rows.push(row)
   showRows();location.hash='gpa';notify(tr('Đã cập nhật {0}',name))
  }
- if(!untouched&&i>=0)dialog(tr('Cập nhật điểm?'),tr('Môn {0} đã có trong bảng. Thay tín chỉ và điểm của môn này?',name),save,tr('Cập nhật'))
+ if(i>=0)dialog(tr('Cập nhật điểm?'),tr('Môn {0} đã có trong bảng. Thay tín chỉ và điểm của môn này?',name),save,tr('Cập nhật'))
  else save()
 }
 
@@ -504,7 +514,6 @@ $('#ruleForm').onsubmit=e=>{
   $('#ruleError').textContent=tr('Không lưu được. Hãy kiểm tra bộ nhớ trình duyệt.')
   return
  }
- if(+$('#target').value===rules.scale.at(-2))$('#target').value=next.scale.at(-2)
  rules=next
  loadGoalOptions()
  refreshConversions()

@@ -27,8 +27,8 @@
 <p class="note">Nhập điểm hệ 10 để tự quy đổi hoặc chọn trực tiếp điểm hệ 4. Chọn điểm hệ 4 khác sẽ xóa điểm hệ 10.</p>
 <div class="planner"><h3>Mục tiêu xếp loại tốt nghiệp</h3>
 <div class="pair"><label>Xếp loại mục tiêu<select id="goalRank"></select></label>
-<label>GPA mục tiêu<input id="goal" type="number" min="0" max="4" step="any" inputmode="decimal" placeholder="3.20"></label></div>
-<div class="pair"><label>Tổng tín chỉ toàn khóa<input id="programCredits" type="number" min="1" step="1" inputmode="numeric" placeholder="Ví dụ 120"></label>
+<label>GPA mục tiêu<input id="goal" type="number" min="0" max="4" step="any" inputmode="decimal"></label></div>
+<div class="pair"><label>Tổng tín chỉ toàn khóa<input id="programCredits" type="number" min="1" step="1" inputmode="numeric"></label>
 <label>Tín chỉ còn lại<input id="remaining" type="number" min="0" step="1" inputmode="numeric" placeholder="Tự tính"></label></div>
 <div id="goalProgress" hidden><p id="progressLabel"></p><progress id="creditProgress" aria-labelledby="progressLabel"></progress></div>
 <p id="goalResult" role="status"></p>
@@ -37,7 +37,7 @@
 <article class="summary"><h2>Kết quả GPA</h2>
 <div class="metrics"><div><div>Học kỳ này</div><strong id="now">—</strong><b id="nowRank"></b><small id="count"></small></div><div><div>Tích lũy</div><strong id="all">—</strong><b id="allRank"></b><small id="total"></small></div></div>
 <div class="tenMetric">Trung bình học kỳ hệ 10 <b id="ten">—</b></div><p class="note" id="tenNote"></p>
-<h3>Trước học kỳ này</h3><div class="pair"><label>GPA tích lũy<input type="number" min="0" max="4" step="any" inputmode="decimal" id="past" placeholder="0.00"></label><label>Số tín chỉ<input type="number" min="0" step="1" inputmode="numeric" id="credits" placeholder="0"></label></div>
+<h3>Trước học kỳ này</h3><div class="pair"><label>GPA tích lũy<input type="number" min="0" max="4" step="any" inputmode="decimal" id="past"></label><label>Số tín chỉ<input type="number" min="0" step="1" inputmode="numeric" id="credits"></label></div>
 <p id="priorNote" class="note"></p><p class="note" id="repeatNote"></p>
 <p id="status" role="status"></p><button class="primary" id="save" data-icon="save">Lưu kết quả</button>
 </article>
@@ -51,7 +51,7 @@
 <p id="needed" role="status"></p><p class="note" id="passNote"></p></div></article>
 <article class="summary"><div class="top"><h2>Điểm tổng kết</h2><button class="link rulesButton">Quy đổi &amp; xếp loại</button></div>
 <div class="metrics"><div>Hệ 10<strong id="subjectResult">—</strong></div><div>Hệ 4<strong id="converted">—</strong><b id="subjectLetter"></b></div></div>
-<p id="subjectStatus"></p><label>Số tín chỉ<input id="weight" min="1" type="number" value="3" required></label>
+<p id="subjectStatus"></p><label>Số tín chỉ<input id="weight" min="1" type="number" required></label>
 <button class="primary" id="transfer" data-icon="plus">Thêm vào học kỳ</button></article></section>
 <section id="history" hidden><article><div class="top"><h2>Lịch sử GPA</h2><button class="link rulesButton">Quy đổi &amp; xếp loại</button></div>
 <p class="note">Các kỳ được tính theo thứ tự năm học, học kỳ 1, học kỳ 2 và kỳ hè. Sửa hoặc xóa một kỳ sẽ cập nhật GPA tích lũy của các kỳ sau.</p>

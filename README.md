@@ -28,5 +28,3 @@ Các môn trùng tên ở những kỳ khác nhau được xem là môn học l�
 ### 3. Xem điểm cần đạt để tốt nghiệp
 
 Trong **Mục tiêu xếp loại tốt nghiệp**, chọn xếp loại mong muốn hoặc nhập GPA mục tiêu, sau đó nhập tổng số tín chỉ tính GPA của toàn khóa. Grade Me tính số tín chỉ còn lại và điểm trung bình cần đạt. Nếu mục tiêu vượt quá khả năng hiện tại, trang web sẽ hiển thị GPA tối đa có thể đạt.
-
-Ví dụ, nếu GPA hiện tại là **3,00** sau **90/120 tín chỉ**, bạn cần đạt trung bình **3,80/4** cho 30 tín chỉ còn lại để kết thúc khóa học với GPA **3,20**.
