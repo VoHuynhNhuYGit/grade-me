@@ -1,0 +1,71 @@
+<!doctype html><html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>grade me · Vườn điểm</title>
+<meta name="theme-color" content="#faf9f2">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap bar">
+<a class="brand" href="#gpa"><svg viewBox="0 0 64 64" id="logo" aria-hidden="true"></svg>grade me</a>
+<nav><a href="#gpa" data-icon="calc">Tính GPA</a><a href="#mon" data-icon="book">Điểm môn học</a><a href="#history" data-icon="history">Lịch sử</a></nav>
+<div class="actions"><button id="language" type="button" class="circle" lang="en" title="Switch to English" aria-label="Switch to English">EN</button><button class="circle" id="motion" title="Tắt chuyển động" aria-label="Tắt chuyển động" data-icon="wind"></button><button id="help" class="circle" title="Hướng dẫn" aria-label="Hướng dẫn" data-icon="help"></button></div>
+</div></header>
+<div id="hero">
+<div id="air"></div>
+<div class="wrap scene">
+<div class="intro"><h1>Vườn điểm</h1><p id="hint">Kéo hoa hướng dương vào ô điểm, hoặc chọn hoa rồi chạm vào ô cần điền.</p></div>
+<div id="garden" aria-label="Chọn điểm hệ 4"></div></div>
+</div>
+<main class="wrap">
+<section id="gpa">
+<article><div class="top"><h2>Bảng điểm học kỳ</h2><button class="link rulesButton">Quy đổi &amp; xếp loại</button></div>
+<div class="term"><label>Năm học<select id="year"></select></label><label>Học kỳ<select id="semester" aria-label="Học kỳ"><option>Học kỳ 1</option><option>Học kỳ 2</option><option>Học kỳ hè</option></select></label>
+<button class="link" id="nextTerm">Kỳ tiếp theo →</button></div>
+<p class="note" id="termNote"></p>
+<div class="line labels"><span>Môn học</span><span>Tín chỉ</span><span>Hệ 10</span><span>Hệ 4</span><span>Chữ</span><span></span></div>
+<div id="courses"></div>
+<div class="bottom"><button id="add" class="link" data-icon="plus">Thêm môn học</button><button id="reset" class="link light" data-icon="reset">Đặt lại</button></div>
+<p class="note">Nhập điểm hệ 10 để tự quy đổi hoặc chọn trực tiếp điểm hệ 4. Chọn điểm hệ 4 khác sẽ xóa điểm hệ 10.</p>
+<div class="planner"><h3>Mục tiêu xếp loại tốt nghiệp</h3>
+<div class="pair"><label>Xếp loại mục tiêu<select id="goalRank"></select></label>
+<label>GPA mục tiêu<input id="goal" type="number" min="0" max="4" step="any" inputmode="decimal" placeholder="3.20"></label></div>
+<div class="pair"><label>Tổng tín chỉ toàn khóa<input id="programCredits" type="number" min="1" step="1" inputmode="numeric" placeholder="Ví dụ 120"></label>
+<label>Tín chỉ còn lại<input id="remaining" type="number" min="0" step="1" inputmode="numeric" placeholder="Tự tính"></label></div>
+<div id="goalProgress" hidden><p id="progressLabel"></p><progress id="creditProgress" aria-labelledby="progressLabel"></progress></div>
+<p id="goalResult" role="status"></p>
+<p class="note">Chỉ nhập tín chỉ tính GPA. Tín chỉ đã có điểm bao gồm cả F. Dự tính theo ngưỡng GPA trước khi làm tròn, chưa tính học cải thiện hoặc điều kiện tốt nghiệp khác.</p>
+</div></article>
+<article class="summary"><h2>Kết quả GPA</h2>
+<div class="metrics"><div><div>Học kỳ này</div><strong id="now">—</strong><b id="nowRank"></b><small id="count"></small></div><div><div>Tích lũy</div><strong id="all">—</strong><b id="allRank"></b><small id="total"></small></div></div>
+<div class="tenMetric">Trung bình học kỳ hệ 10 <b id="ten">—</b></div><p class="note" id="tenNote"></p>
+<h3>Trước học kỳ này</h3><div class="pair"><label>GPA tích lũy<input type="number" min="0" max="4" step="any" inputmode="decimal" id="past" placeholder="0.00"></label><label>Số tín chỉ<input type="number" min="0" step="1" inputmode="numeric" id="credits" placeholder="0"></label></div>
+<p id="priorNote" class="note"></p><p class="note" id="repeatNote"></p>
+<p id="status" role="status"></p><button class="primary" id="save" data-icon="save">Lưu kết quả</button>
+</article>
+</section>
+<section id="mon" hidden>
+<article><h2>Điểm thành phần</h2><label>Tên môn học<input id="subject" placeholder="Nhập tên môn học" maxlength="100"></label>
+<div class="part labels"><span>Hạng mục</span><span>Điểm / 10</span><span>Trọng số (%)</span><span></span></div><div id="parts"></div>
+<div class="bottom"><button id="addPart" class="link" data-icon="plus">Thêm hạng mục</button><span id="sum"></span></div>
+<div class="planner"><h3>Cuối kỳ cần bao nhiêu điểm?</h3>
+<div class="pair"><label>Hạng mục cần tính<select id="unknown"></select></label><label>Mục tiêu hệ 10<input id="target" type="number" min="0" max="10" step="any"></label></div>
+<p id="needed" role="status"></p><p class="note" id="passNote"></p></div></article>
+<article class="summary"><div class="top"><h2>Điểm tổng kết</h2><button class="link rulesButton">Quy đổi &amp; xếp loại</button></div>
+<div class="metrics"><div>Hệ 10<strong id="subjectResult">—</strong></div><div>Hệ 4<strong id="converted">—</strong><b id="subjectLetter"></b></div></div>
+<p id="subjectStatus"></p><label>Số tín chỉ<input id="weight" min="1" type="number" value="3" required></label>
+<button class="primary" id="transfer" data-icon="plus">Thêm vào học kỳ</button></article></section>
+<section id="history" hidden><article><div class="top"><h2>Lịch sử GPA</h2><button class="link rulesButton">Quy đổi &amp; xếp loại</button></div>
+<p class="note">Các kỳ được tính theo thứ tự năm học, học kỳ 1, học kỳ 2 và kỳ hè. Sửa hoặc xóa một kỳ sẽ cập nhật GPA tích lũy của các kỳ sau.</p>
+<div id="records"></div><p class="note">Kết quả và cài đặt chỉ được lưu trên trình duyệt này.</p></article></section>
+</main>
+<dialog id="rules"><form id="ruleForm">
+<div class="top"><h2>Quy đổi &amp; xếp loại</h2><button type="button" class="circle" id="closeRules" data-icon="close" aria-label="Đóng"></button></div>
+<p class="note">Các ngưỡng mặc định chỉ để tham khảo. Nhập điểm tối thiểu cho từng mức theo quy định trường bạn, từ cao xuống thấp.</p>
+<div class="ruleColumns"><div><h3>Quy đổi từ hệ 10</h3><div id="scale"></div></div><div><h3>Xếp loại GPA</h3><div id="rank"></div></div></div>
+<label>Học lại và cải thiện khi tính GPA tích lũy<select id="repeat"><option value="best">Lấy điểm hệ 4 cao nhất</option><option value="last">Lấy lần học mới nhất</option><option value="all">Tính tất cả các lần học</option></select></label>
+<p class="note">Các môn trùng tên ở những kỳ khác nhau được xem là học lại. Dùng tên riêng cho từng môn khác nhau. Nếu bằng điểm, ưu tiên lần mới nhất.</p>
+<p class="note">Quy đổi và xếp loại theo điểm làm tròn 2 chữ số. Lưu sẽ tính lại cả lịch sử có năm học. Các môn chỉ có điểm hệ 4 giữ nguyên điểm.</p>
+<p id="ruleError" role="alert"></p><div class="bottom"><button type="button" class="link" id="defaults">Khôi phục mặc định</button><button class="primary">Lưu cài đặt</button></div>
+</form></dialog>
+<dialog id="modal"><div class="top"><h2 id="heading"></h2><button class="circle" id="close" data-icon="close" aria-label="Đóng"></button></div><div id="message"></div><button class="primary" id="confirm">Đồng ý</button></dialog>
+<div id="toast" role="status"></div>
+<script src="i18n.js"></script><script src="grades.js"></script><script src="app.js"></script></body></html>
